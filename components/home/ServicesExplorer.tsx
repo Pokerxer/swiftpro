@@ -5,23 +5,7 @@ import Link from "next/link";
 import type { Service } from "@/types";
 import Chevron from "./Chevron";
 import ServiceArt, { artFor } from "./ServiceArt";
-
-// Services are grouped by what the client needs, not by internal category.
-const GROUPS = [
-  { id: "build", label: "Build" },
-  { id: "protect", label: "Protect" },
-  { id: "run", label: "Run" },
-  { id: "advise", label: "Advise" },
-] as const;
-type GroupId = (typeof GROUPS)[number]["id"];
-
-export function groupOf(s: Service): GroupId {
-  const slug = s.slug.toLowerCase();
-  if (slug.includes("consult") || slug.includes("strategy")) return "advise";
-  if (s.category === "security") return "protect";
-  if (s.category === "development") return "build";
-  return "run";
-}
+import { GROUPS, groupOf } from "./groups";
 
 export default function ServicesExplorer({ services }: { services: Service[] }) {
   const ordered = GROUPS.flatMap((g) =>

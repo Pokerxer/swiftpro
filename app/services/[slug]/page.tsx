@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import WhatsAppButton from "@/components/sections/WhatsAppButton";
-import PageHeader from "@/components/shared/PageHeader";
+import "@/components/home/services.css";
+import FxShell, { whatsappLink } from "@/components/home/FxShell";
+import Chevron from "@/components/home/Chevron";
+import ServiceArt, { artFor } from "@/components/home/ServiceArt";
+import ServiceCard from "@/components/home/ServiceCard";
+import { CtaSection } from "@/components/home/Sections";
+import { groupById, groupOf } from "@/components/home/groups";
 import { getServiceBySlug, getServices } from "@/lib/api";
 import { SERVICES } from "@/lib/constants";
 import { getCompanyInfoServer } from "@/lib/company-info";
-import { generateWhatsAppLink } from "@/lib/utils";
-import { ArrowLeft, CheckCircle2, Server, Code, Shield, Cloud, Briefcase, Headphones } from "lucide-react";
 
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Server,
-  Code,
-  Shield,
-  Cloud,
-  Briefcase,
-  Headphones,
-};
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   return SERVICES.map((service) => ({ slug: service.slug }));
@@ -72,144 +66,118 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  let service = SERVICES.find((s) => s.slug === slug) || null;
+  const [company, apiService, apiServices] = await Promise.all([
+    getCompanyInfoServer(),
+    getServiceBySlug(slug),
+    getServices(),
+  ]);
 
-  try {
-    const strapiService = await getServiceBySlug(slug);
-    if (strapiService) {
-      service = strapiService;
-    }
-  } catch (error) {
-    console.error("Error fetching service:", error);
-  }
+  // Admin content wins; the constants are the fallback when the backend is empty or unreachable.
+  const services = apiServices.length > 0 ? apiServices : SERVICES;
+  const service = apiService ?? services.find((s) => s.slug === slug) ?? SERVICES.find((s) => s.slug === slug);
+  if (!service) notFound();
 
-  if (!service) {
-    notFound();
-  }
-
-  const Icon = iconMap[service.icon] || Server;
-  const companyInfo = await getCompanyInfoServer();
-  const waLink = generateWhatsAppLink(
-    companyInfo.phoneRaw.replace(/\s/g, ""),
-    `Hello, I'm interested in ${service.title} services.`
-  );
+  const group = groupById(groupOf(service));
+  const others = services.filter((s) => s.slug !== service.slug);
+  const sameGroup = others.filter((s) => groupOf(s) === group.id);
+  const related = (sameGroup.length > 0 ? sameGroup : others).slice(0, 3);
+  const whatsappHref = whatsappLink(company, company.whatsappMessage);
+  const serviceWhatsapp = whatsappLink(company, `Hello, I'm interested in your ${service.title} services.`);
+  const features = service.features ?? [];
+  const steps = service.processSteps ?? [];
 
   return (
-    <>
-      <Navbar />
-      <main>
-        <PageHeader
-          title={service.title}
-          description={service.shortDescription}
-          breadcrumbs={[
-            { label: "Services", href: "/services" },
-            { label: service.title },
-          ]}
-        />
+    <FxShell company={company} services={services} whatsappHref={whatsappHref}>
+      <section className="page-hero">
+        <div className="horizon" aria-hidden="true" />
+        <div className="floor" aria-hidden="true" />
+        <div className="wrap svc-hero-grid">
+          <div>
+            <nav aria-label="Breadcrumb">
+              <ol className="crumbs">
+                <li><Link href="/">Home</Link></li>
+                <li><Link href="/services">Services</Link></li>
+                <li><span aria-current="page">{service.title}</span></li>
+              </ol>
+            </nav>
+            <p className="hud">{group.label}</p>
+            <h1>{service.title}</h1>
+            <p className="lede">{service.shortDescription}</p>
+            <div className="ctas">
+              <Link className="btn btn-primary" href="/contact">Book a free consultation <Chevron /></Link>
+              <a className="btn btn-ghost" href={serviceWhatsapp} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+            </div>
+          </div>
+          <div className="art-frame" aria-hidden="true">
+            <i className="corner c1" /><i className="corner c2" /><i className="corner c3" /><i className="corner c4" />
+            <span className="ring" />
+            <ServiceArt kind={artFor(service)} className="art-xl" uid="hero" />
+            <span className="tag"><span>{group.label}</span><span>{service.title}</span></span>
+          </div>
+        </div>
+      </section>
 
-        <section className="py-16 md:py-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-3 gap-12">
-              <div className="lg:col-span-2">
-                <Link
-                  href="/services"
-                  className="inline-flex items-center gap-2 text-primary hover:underline mb-8"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Back to Services
-                </Link>
-
-                <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-                  <Icon className="w-8 h-8 text-primary" />
-                </div>
-
-                <h2 className="text-2xl md:text-3xl font-heading font-bold text-primary dark:text-white mb-6">
-                  About {service.title}
-                </h2>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
-                  {service.fullDescription}
-                </p>
-
-                <h3 className="text-xl font-heading font-semibold text-primary dark:text-white mb-4">
-                  Key Features
-                </h3>
-                <div className="grid md:grid-cols-2 gap-4 mb-12">
-                  {service.features.map((feature) => (
-                    <div key={feature} className="flex items-start gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-600 dark:text-gray-300">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <h3 className="text-xl font-heading font-semibold text-primary dark:text-white mb-6">
-                  Our Process
-                </h3>
-                <div className="space-y-6">
-                  {service.processSteps.map((step, index) => (
-                    <div key={index} className="flex gap-4">
-                      <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 font-semibold">
-                        {index + 1}
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-primary dark:text-white mb-1">
-                          {step.title}
-                        </h4>
-                        <p className="text-gray-600 dark:text-gray-300 text-sm">
-                          {step.description}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+      {(service.fullDescription || features.length > 0 || steps.length > 0) && (
+        <section className="block flush" id="details">
+          <div className="wrap">
+            <div className="head reveal">
+              <div>
+                <p className="hud">The details</p>
+                <h2>What you get, and how we deliver it.</h2>
               </div>
-
-              <div className="lg:col-span-1">
-                <div className="sticky top-24">
-                  <div className="p-6 rounded-2xl bg-white dark:bg-[#262626] border border-gray-100 dark:border-gray-800 mb-6">
-                    <h3 className="font-heading font-semibold text-lg text-primary dark:text-white mb-4">
-                      Get Started
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm mb-6">
-                      Ready to transform your business? Contact us today for a free consultation.
-                    </p>
-                    <a
-                      href={waLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block w-full py-3 px-4 rounded-xl bg-secondary text-white text-center font-semibold hover:bg-secondary/90 transition-colors"
-                    >
-                      Request Quote
-                    </a>
-                  </div>
-
-                  <div className="p-6 rounded-2xl bg-primary text-white">
-                    <h3 className="font-heading font-semibold text-lg mb-4">
-                      Related Services
-                    </h3>
-                    <ul className="space-y-3">
-                      {SERVICES.filter((s) => s.id !== service?.id)
-                        .slice(0, 3)
-                        .map((s) => (
-                          <li key={s.id}>
-                            <Link
-                              href={`/services/${s.slug}`}
-                              className="text-white/80 hover:text-white text-sm transition-colors"
-                            >
-                              {s.title}
-                            </Link>
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
+            </div>
+            {service.fullDescription && <p className="detail-intro reveal">{service.fullDescription}</p>}
+            <div className="duo">
+              {features.length > 0 && (
+                <div className="panel reveal">
+                  <p className="hud">What&apos;s included</p>
+                  <h2>Included in {service.title.toLowerCase()}</h2>
+                  <ul className="feat">
+                    {features.map((f, i) => (
+                      <li key={f} style={{ "--i": i } as React.CSSProperties}>{f}</li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              )}
+              {steps.length > 0 && (
+                <div className="panel reveal" style={{ "--d": 1 } as React.CSSProperties}>
+                  <p className="hud">How it runs</p>
+                  <h2>{steps.length} steps, start to finish</h2>
+                  <ol className="steps">
+                    {steps.map((p, i) => (
+                      <li key={p.title} style={{ "--i": i } as React.CSSProperties}>
+                        <b>{p.title}</b>
+                        {p.description}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
             </div>
           </div>
         </section>
-      </main>
-      <Footer />
-      <WhatsAppButton />
-    </>
+      )}
+
+      {related.length > 0 && (
+        <section className="block flush" id="related">
+          <div className="wrap">
+            <div className="head reveal">
+              <div>
+                <p className="hud">{sameGroup.length > 0 ? `More in ${group.label}` : "Other services"}</p>
+                <h2>{sameGroup.length > 0 ? group.headline : "Other ways we can help."}</h2>
+              </div>
+              <Link className="more" href="/services">All services <Chevron /></Link>
+            </div>
+            <div className={`gcards${related.length > 1 ? " two" : ""}`}>
+              {related.map((s, i) => (
+                <ServiceCard key={s.id || s.slug} service={s} index={i} maxFeatures={3} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <CtaSection company={company} />
+    </FxShell>
   );
 }

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import "@/components/home/services.css";
+import FxShell, { whatsappLink } from "@/components/home/FxShell";
+import { CtaSection, ProcessSection } from "@/components/home/Sections";
 import { getServices } from "@/lib/api";
+import { getCompanyInfoServer } from "@/lib/company-info";
 import { SERVICES } from "@/lib/constants";
 import ServicesPageContent from "./ServicesPageContent";
 
@@ -35,16 +39,16 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function ServicesPage() {
-  let services = SERVICES;
-  
-  try {
-    const strapiServices = await getServices();
-    if (strapiServices.length > 0) {
-      services = strapiServices;
-    }
-  } catch (error) {
-    console.error("Error fetching services:", error);
-  }
+  // Admin services win; the constants are the fallback when the backend is empty or unreachable.
+  const [company, apiServices] = await Promise.all([getCompanyInfoServer(), getServices()]);
+  const services = apiServices.length > 0 ? apiServices : SERVICES;
+  const whatsappHref = whatsappLink(company, company.whatsappMessage);
 
-  return <ServicesPageContent services={services} />;
+  return (
+    <FxShell company={company} services={services} whatsappHref={whatsappHref}>
+      <ServicesPageContent services={services} whatsappHref={whatsappHref} />
+      <ProcessSection stats={[]} />
+      <CtaSection company={company} />
+    </FxShell>
+  );
 }

@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 /**
- * Page-wide motion for the homepage, attached once so the sections themselves can stay
+ * Page-wide motion for the .fx pages (home, services), attached once so the sections themselves can stay
  * server components:
  *  - .reveal elements fade up when scrolled into view
  *  - .count numbers count up from 0 to their data-to value
- *  - .case cards tilt in 3D and track a spotlight under the mouse
+ *  - .case / .tilt cards tilt in 3D and track a spotlight under the mouse
  * Everything is skipped under prefers-reduced-motion.
  */
 export default function FxEffects() {
+  // Re-attach after client-side navigation between .fx pages (e.g. one service to another).
+  const pathname = usePathname();
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const root = document.querySelector(".fx");
@@ -46,7 +49,7 @@ export default function FxEffects() {
 
     const cleanups: (() => void)[] = [];
     if (matchMedia("(hover: hover)").matches) {
-      root.querySelectorAll<HTMLElement>(".case").forEach((c) => {
+      root.querySelectorAll<HTMLElement>(".case, .tilt").forEach((c) => {
         const move = (e: PointerEvent) => {
           const r = c.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -68,7 +71,7 @@ export default function FxEffects() {
       io.disconnect();
       cleanups.forEach((f) => f());
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Chevron, { LogoMark } from "./Chevron";
 
 const LINKS = [
@@ -14,6 +15,8 @@ const LINKS = [
 
 export default function FxNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname() ?? "/";
+  const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
   return (
     <header className="nav">
       <div className="wrap nav-bar">
@@ -24,7 +27,7 @@ export default function FxNav() {
         <nav aria-label="Main">
           <ul className="nav-links">
             {LINKS.map((l) => (
-              <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
+              <li key={l.href}><Link href={l.href} aria-current={current(l.href)}>{l.label}</Link></li>
             ))}
           </ul>
         </nav>
@@ -40,7 +43,9 @@ export default function FxNav() {
       </div>
       <nav id="fx-mobile-menu" className={`mobile-menu${open ? " open" : ""}`} aria-label="Mobile">
         {LINKS.map((l) => (
-          <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</Link>
+          <Link key={l.href} href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)}>
+            {l.label}
+          </Link>
         ))}
         <Link className="btn btn-primary" href="/contact" onClick={() => setOpen(false)}>
           Book a free consultation <Chevron />

@@ -13,8 +13,16 @@ export function artFor(service: Pick<Service, "icon" | "slug">): ArtKind {
   return "rack";
 }
 
-export default function ServiceArt({ kind }: { kind: ArtKind }) {
-  const common = { className: "art glow", viewBox: "0 0 150 150", "aria-hidden": true } as const;
+interface ArtProps {
+  kind: ArtKind;
+  /** Extra class, e.g. "art-xl" for the large hero version. */
+  className?: string;
+  /** Prefix for the SVG's internal ids; give each copy on one page its own so clip paths don't collide. */
+  uid?: string;
+}
+
+export default function ServiceArt({ kind, className, uid = "fx" }: ArtProps) {
+  const common = { className: `art glow${className ? ` ${className}` : ""}`, viewBox: "0 0 150 150", "aria-hidden": true } as const;
   switch (kind) {
     case "code":
       return (
@@ -34,17 +42,17 @@ export default function ServiceArt({ kind }: { kind: ArtKind }) {
       return (
         <svg {...common}>
           <defs>
-            <clipPath id="fx-shield">
+            <clipPath id={`${uid}-shield`}>
               <path d="M75 16l48 18v36c0 32-21 54-48 64-27-10-48-32-48-64V34z" />
             </clipPath>
-            <linearGradient id="fx-rg" x1="0" x2="1">
+            <linearGradient id={`${uid}-rg`} x1="0" x2="1">
               <stop offset="0" stopColor="#14C3EE" stopOpacity="0" />
               <stop offset="1" stopColor="#14C3EE" stopOpacity=".55" />
             </linearGradient>
           </defs>
           <path className="s" d="M75 16l48 18v36c0 32-21 54-48 64-27-10-48-32-48-64V34z" />
-          <g clipPath="url(#fx-shield)">
-            <path className="radar" d="M75 78 L75 8 A70 70 0 0 1 135 44 Z" fill="url(#fx-rg)" />
+          <g clipPath={`url(#${uid}-shield)`}>
+            <path className="radar" d="M75 78 L75 8 A70 70 0 0 1 135 44 Z" fill={`url(#${uid}-rg)`} />
           </g>
           <circle className="s v" cx="75" cy="78" r="22" strokeDasharray="4 5" />
           <path className="s" d="M64 78l8 8 15-17" />
