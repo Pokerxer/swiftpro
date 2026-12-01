@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 // The forward chevron from the Swift logo, used as the arrow on links and buttons.
 export default function Chevron() {
   return (
@@ -7,11 +9,17 @@ export default function Chevron() {
   );
 }
 
-export function LogoMark({ size = 24 }: { size?: number }) {
+// The company logo saved at public/logo.svg (chevron, "Swift" in cyan, white lettering), made for dark backgrounds.
+const LOGO_RATIO = 583.2 / 236.675;
+
+export function SiteLogo({ height = 52, priority = false }: { height?: number; priority?: boolean }) {
   return (
-    <svg width={size} height={(size * 28) / 24} viewBox="0 0 24 28" aria-hidden="true">
-      <path d="M0 0h14l10 14H10z" fill="#2A9FDB" />
-      <path d="M10 14h14L14 28H0z" fill="#14C3EE" />
-    </svg>
+    <Image
+      src="/logo.svg"
+      alt="Swift Professional Solutions"
+      width={Math.round(height * LOGO_RATIO)}
+      height={height}
+      priority={priority}
+    />
   );
 }

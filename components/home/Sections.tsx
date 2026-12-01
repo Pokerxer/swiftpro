@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- images come from the admin backend / external URLs */
 import Link from "next/link";
 import type { CompanyInfo, Project, Service, Stat, Testimonial } from "@/types";
-import Chevron, { LogoMark } from "./Chevron";
+import Chevron, { SiteLogo } from "./Chevron";
 
 // Server-rendered homepage sections. Motion (reveal, count-up, card tilt) is attached by FxEffects.
 
@@ -151,9 +151,8 @@ export function FxFooter({ company, services, whatsappHref }: { company: Company
       <div className="wrap">
         <div className="foot">
           <div>
-            <Link className="logo" href="/">
-              <LogoMark size={22} />
-              <div><b>Swift</b><small>Professional Solutions</small></div>
+            <Link className="logo" href="/" aria-label="Swift Professional Solutions, home">
+              <SiteLogo height={60} />
             </Link>
             <p>{company.address}</p>
           </div>

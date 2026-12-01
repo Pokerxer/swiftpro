@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Chevron, { LogoMark } from "./Chevron";
+import Chevron, { SiteLogo } from "./Chevron";
 
 const LINKS = [
   { label: "Services", href: "/services" },
@@ -20,9 +20,8 @@ export default function FxNav() {
   return (
     <header className="nav">
       <div className="wrap nav-bar">
-        <Link className="logo" href="/" aria-label="Swift Professional Solutions — home">
-          <LogoMark />
-          <div><b>Swift</b><small>Professional Solutions</small></div>
+        <Link className="logo" href="/" aria-label="Swift Professional Solutions, home">
+          <SiteLogo priority />
         </Link>
         <nav aria-label="Main">
           <ul className="nav-links">

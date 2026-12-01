@@ -46,10 +46,8 @@
 /* nav */
 .fx .nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px) saturate(140%);background:rgba(4,9,25,.6);border-bottom:1px solid var(--stroke)}
 .fx .nav-bar{display:flex;align-items:center;justify-content:space-between;height:74px;gap:24px}
-.fx .logo{display:flex;align-items:center;gap:11px}
-.fx .logo svg{filter:drop-shadow(0 0 8px rgba(20,195,238,.6))}
-.fx .logo b{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.01em;display:block;line-height:1.2}
-.fx .logo small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.fx .logo{display:inline-flex;align-items:center;min-height:44px}
+.fx .logo img{display:block;height:auto;filter:drop-shadow(0 0 10px rgba(20,195,238,.35))}
 .fx .nav-links{display:flex;gap:30px;list-style:none;font-size:14.5px;font-weight:600;margin:0;padding:0}
 .fx .nav-links a{color:var(--dim);position:relative;padding:6px 0;transition:color .2s}
 .fx .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
