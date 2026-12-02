@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Chevron from "./Chevron";
 
-const HEADLINE = ["We", "build,", "secure", "and", "run", "the", "systems", "your", "business"];
-const HEADLINE_ACCENT = ["depends", "on."];
+// Wording kept from the previous live homepage (swiftpsl.com).
+const HEADLINE = ["Empowering", "Businesses", "with"];
+const HEADLINE_ACCENT = ["ICT", "Solutions"];
 
 // Illustrative rows — labelled "Example view" on the board so they are never read as live client data.
 const BOARD_ROWS = [
@@ -17,12 +18,11 @@ const BOARD_ROWS = [
 ];
 
 interface Props {
-  whatsappHref: string;
   rcNumber: string;
   projectsDelivered?: string;
 }
 
-export default function FxHero({ whatsappHref, rcNumber, projectsDelivered }: Props) {
+export default function FxHero({ rcNumber, projectsDelivered }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
@@ -147,8 +147,8 @@ export default function FxHero({ whatsappHref, rcNumber, projectsDelivered }: Pr
 
       <div className="wrap hero-grid">
         <div>
-          <span className="status-tag"><i />All client systems online · Abuja</span>
-          <h1 aria-label="We build, secure and run the systems your business depends on.">
+          <span className="status-tag"><i />Innovative ICT Solutions in Nigeria</span>
+          <h1 aria-label="Empowering Businesses with ICT Solutions">
             <span aria-hidden="true">
               {HEADLINE.map((w, i) => (
                 <span key={w + i}>
@@ -163,12 +163,11 @@ export default function FxHero({ whatsappHref, rcNumber, projectsDelivered }: Pr
             </span>
           </h1>
           <p className="lede">
-            Software, cybersecurity, cloud and 24/7 IT support from one Nigerian team. One partner for the whole
-            stack, and someone who answers when it matters.
+            Innovative ICT Solutions in Nigeria
           </p>
           <div className="ctas">
-            <Link className="btn btn-primary" href="/contact">Book a free consultation <Chevron /></Link>
-            <a className="btn btn-ghost" href={whatsappHref} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+            <Link className="btn btn-primary" href="/contact">Get a Free Consultation <Chevron /></Link>
+            <Link className="btn btn-ghost" href="/services">View Our Services</Link>
           </div>
           <div className="trust">
             <span><b>CAC-registered</b> · {rcNumber}</span>

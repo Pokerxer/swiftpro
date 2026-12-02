@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import "@/components/home/home.css";
+import "@/components/home/services.css";
+import "@/components/home/pages.css";
+import "@/components/home/home-sections.css";
 import { unbounded, manrope } from "@/components/home/fonts";
 import FxNav from "@/components/home/FxNav";
 import FxHero from "@/components/home/FxHero";
-import ServicesExplorer from "@/components/home/ServicesExplorer";
 import FxEffects from "@/components/home/FxEffects";
+import { FxFooter, WhatsAppFab, type Partner } from "@/components/home/Sections";
 import {
-  TechMarquee,
-  WorkSection,
-  ProcessSection,
-  QuoteSection,
-  CtaSection,
-  FxFooter,
-  WhatsAppFab,
-  type Partner,
-} from "@/components/home/Sections";
-import { getServices, getProjects, getTestimonials, getStats, getPartners } from "@/lib/api";
+  ImpactSection,
+  IndustriesSection,
+  HomeServicesSection,
+  HomeAboutSection,
+  HomePortfolioSection,
+  HomeTestimonialsSection,
+  HomeBlogSection,
+  HomeCtaSection,
+} from "@/components/home/HomeSections";
+import { getServices, getProjects, getTestimonials, getStats, getPartners, getBlogPosts } from "@/lib/api";
 import { getCompanyInfoServer } from "@/lib/company-info";
-import { SERVICES, PROJECTS, TESTIMONIALS, STATS } from "@/lib/constants";
+import { SERVICES, PROJECTS, TESTIMONIALS, STATS, BLOG_POSTS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Swift Professional Solutions Limited | IT Solutions for Nigerian Businesses",
@@ -32,25 +35,30 @@ export const metadata: Metadata = {
   },
 };
 
-// Re-fetch admin-managed content (services, projects, testimonials, stats, partners) at most once a minute.
+// Re-fetch admin-managed content (services, projects, testimonials, stats, partners, posts) at most once a minute.
 export const revalidate = 60;
 
+/** Homepage: the sections and wording of the previous live site (swiftpsl.com) in the .fx look. */
 export default async function HomePage() {
-  const [company, apiServices, apiProjects, apiTestimonials, apiStats, apiPartners] = await Promise.all([
+  const [company, apiServices, apiProjects, apiTestimonials, apiStats, apiPartners, apiPosts] = await Promise.all([
     getCompanyInfoServer(),
     getServices(),
     getProjects(),
     getTestimonials(),
     getStats(),
     getPartners(),
+    getBlogPosts(),
   ]);
 
   // Admin content wins; the constants are the fallback when the backend is empty or unreachable.
   const services = apiServices.length > 0 ? apiServices : SERVICES;
-  const projects = (apiProjects.length > 0 ? apiProjects : PROJECTS).slice(0, 3);
-  const testimonial = apiTestimonials[0] ?? TESTIMONIALS.find((t) => t.id === "5") ?? TESTIMONIALS[0];
+  const projects = (apiProjects.length > 0 ? apiProjects : PROJECTS).slice(0, 6);
+  const testimonials = apiTestimonials.length > 0 ? apiTestimonials : TESTIMONIALS;
   const stats = apiStats.length > 0 ? apiStats : STATS;
   const partners: Partner[] = (apiPartners as Partner[]).filter((p) => p?.name);
+  const posts = [...(apiPosts.length > 0 ? apiPosts : BLOG_POSTS)]
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .slice(0, 3);
 
   const projectsStat = stats.find((s) => /project/i.test(s.label));
   const whatsappHref = `https://wa.me/${company.phoneRaw}?text=${encodeURIComponent(company.whatsappMessage)}`;
@@ -60,29 +68,17 @@ export default async function HomePage() {
       <FxNav />
       <main>
         <FxHero
-          whatsappHref={whatsappHref}
           rcNumber={company.rcNumber}
           projectsDelivered={projectsStat ? `${projectsStat.value}${projectsStat.suffix}` : undefined}
         />
-        <TechMarquee partners={partners} />
-        <section className="block" id="services">
-          <div className="wrap">
-            <div className="head reveal">
-              <div>
-                <p className="hud">Services</p>
-                <h2>
-                  One team to <span className="grad">build, protect, run</span> and plan your IT.
-                </h2>
-              </div>
-              <p>Pick a service to see what&apos;s included and how a project with us runs, step by step.</p>
-            </div>
-            <ServicesExplorer services={services} />
-          </div>
-        </section>
-        <WorkSection projects={projects} />
-        <ProcessSection stats={stats} />
-        <QuoteSection testimonial={testimonial} />
-        <CtaSection company={company} />
+        <ImpactSection stats={stats} />
+        <IndustriesSection partners={partners} />
+        <HomeServicesSection services={services} />
+        <HomeAboutSection company={company} />
+        <HomePortfolioSection projects={projects} />
+        <HomeTestimonialsSection testimonials={testimonials} />
+        <HomeBlogSection posts={posts} />
+        <HomeCtaSection company={company} whatsappHref={whatsappHref} />
       </main>
       <FxFooter company={company} services={services} whatsappHref={whatsappHref} />
       <WhatsAppFab href={whatsappHref} />

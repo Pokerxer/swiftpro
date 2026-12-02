@@ -8,7 +8,7 @@ import ServiceArt, { artFor } from "./ServiceArt";
  * The title link stretches over the whole card, so the card is one tap target with a short link name.
  * Tilt + spotlight come from FxEffects (.tilt).
  */
-export default function ServiceCard({ service, index = 0, maxFeatures = 4 }: { service: Service; index?: number; maxFeatures?: number }) {
+export default function ServiceCard({ service, index = 0, maxFeatures = 4, moreLabel = "See details" }: { service: Service; index?: number; maxFeatures?: number; moreLabel?: string }) {
   const features = (service.features ?? []).slice(0, maxFeatures);
   return (
     <article className="svc tilt reveal" style={{ "--d": index } as React.CSSProperties}>
@@ -23,7 +23,7 @@ export default function ServiceCard({ service, index = 0, maxFeatures = 4 }: { s
             {features.map((f) => <li key={f}>{f}</li>)}
           </ul>
         )}
-        <span className="more" aria-hidden="true">See details <Chevron /></span>
+        <span className="more" aria-hidden="true">{moreLabel} <Chevron /></span>
       </div>
     </article>
   );
