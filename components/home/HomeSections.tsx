@@ -5,7 +5,7 @@ import ServiceCard from "./ServiceCard";
 import PostCard from "./PostCard";
 import FilterGrid from "./FilterGrid";
 import AboutTabs from "./AboutTabs";
-import { ProjectCard } from "./Sections";
+import { ProjectCard, TechMarquee, type Partner } from "./Sections";
 
 /*
  * Homepage sections, in the order and wording of the previous live homepage (swiftpsl.com),
@@ -108,16 +108,17 @@ export function ImpactSection({ stats }: { stats: Stat[] }) {
   );
 }
 
-/** "Our Partners / Industries We Serve". Shows admin partners when there are any, else the industries. */
-export function IndustriesSection({ partners }: { partners: { name: string }[] }) {
-  const names = partners.length > 0 ? partners.map((p) => p.name) : INDUSTRIES;
+/** "Our Partners / Industries We Serve": a logo slider, as on the live site. */
+export function IndustriesSection({ partners }: { partners: Partner[] }) {
+  // Admin partner logos when there are any, otherwise the industry names, as a scrolling slider.
+  const items: Partner[] = partners.length > 0 ? partners : INDUSTRIES.map((name) => ({ name }));
   return (
     <section className="block flush" id="industries">
       <div className="wrap">
         <Head hud="Our Partners" title="Industries We Serve" />
-        <ul className="home-industries reveal">
-          {names.map((n) => <li key={n}>{n}</li>)}
-        </ul>
+      </div>
+      <TechMarquee partners={items} label="Industries we serve" />
+      <div className="wrap">
         <Tiles items={INDUSTRY_STATS} />
       </div>
     </section>

@@ -3,8 +3,6 @@
 .fx .home-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:22px}
 .fx .home-tiles.three{grid-template-columns:repeat(3,1fr)}
 .fx .home-tiles .fact b{font-family:var(--display);font-size:clamp(30px,3.4vw,44px);font-weight:700;display:block;line-height:1.1}
-.fx .home-industries{display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin:0;padding:0}
-.fx .home-industries li{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:14px;border:1px solid var(--stroke);background:var(--glass);backdrop-filter:blur(8px);font-family:var(--display);font-weight:600;font-size:16px;color:var(--text)}
 .fx .home-svcs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .fx .home-svcs .svc{grid-template-columns:1fr;height:100%}
 .fx .fg-item{animation:fx-fadeUp .5s var(--ease) backwards}
@@ -49,6 +47,14 @@
   .fx .home-values{grid-template-columns:1fr}
   .fx .home-tiles.three .fact{padding:16px 10px;text-align:center}
   .fx .home-tiles.three .fact b{font-size:26px}
-  .fx .home-industries li{min-height:44px;padding:0 16px;font-size:14.5px}
   .fx .home-row .btn{flex:1 1 100%}
 }
+
+/* Industries We Serve: partner logo slider (TechMarquee) */
+.fx #industries .marquee{margin:8px 0 0}
+.fx #industries .track{gap:28px;padding:26px 0;animation-duration:30s}
+.fx #industries .track > span{gap:28px}
+.fx #industries .track > span::after{display:none}
+.fx #industries .track img{height:64px;width:auto;max-width:180px;object-fit:contain;filter:none;opacity:1;background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 10px 30px -12px rgba(20,195,238,.45)}
+.fx #industries .marquee:hover .track{animation-play-state:paused}
+@media (max-width:640px){.fx #industries .track img{height:52px;max-width:140px}}

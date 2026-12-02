@@ -10,9 +10,9 @@ const TECH = ["AWS", "Microsoft Azure", "Google Cloud", "Kubernetes", "Docker", 
 export interface Partner { name: string; logo?: string }
 
 /** Scrolling band: real partners from the admin if there are any, otherwise the technology stack. */
-export function TechMarquee({ partners }: { partners: Partner[] }) {
+export function TechMarquee({ partners, label: labelOverride }: { partners: Partner[]; label?: string }) {
   const items: Partner[] = partners.length > 0 ? partners : TECH.map((name) => ({ name }));
-  const label = partners.length > 0 ? "Our partners" : "Technologies we work with";
+  const label = labelOverride ?? (partners.length > 0 ? "Our partners" : "Technologies we work with");
   return (
     <div className="marquee" aria-label={label}>
       <div className="track">
