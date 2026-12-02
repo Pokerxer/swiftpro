@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 import "@/components/home/services.css";
 import "@/components/home/pages.css";
 import FxShell, { whatsappLink } from "@/components/home/FxShell";
@@ -10,7 +11,7 @@ import { PROJECTS, SERVICES } from "@/lib/constants";
 import PortfolioContent from "./PortfolioContent";
 
 export const metadata: Metadata = {
-  title: "Portfolio & Case Studies | Swift Professional Solutions Limited",
+  title: "Portfolio & Case Studies",
   description: "Explore our IT projects and case studies showcasing our expertise in Software Development, Cybersecurity, Cloud Solutions, and IT Infrastructure across Nigeria.",
   keywords: [
     "IT portfolio Nigeria",
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     "Swift Professional Solutions projects",
   ],
   openGraph: {
+    images: [OG_IMAGE],
     title: "Portfolio & Case Studies | Swift Professional Solutions Limited",
     description: "Real-world IT projects and case studies — Software Development, Cybersecurity, Cloud Solutions, and IT Infrastructure in Nigeria.",
     type: "website",

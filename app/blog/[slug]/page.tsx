@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- cover images come from the admin backend / external URLs */
+import { SITE_URL, OG_IMAGE } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,7 +19,7 @@ import { BlogPost } from "@/types";
 // Re-fetch admin posts at most once a minute.
 export const revalidate = 60;
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://swiftpro.com.ng";
+const SITE = SITE_URL;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${post.title} | Swift Professional Solutions Blog`,
+    title: `${post.title}`,
     description: post.excerpt,
     keywords: [post.category, "IT blog Nigeria", "technology insights", "Swift Professional Solutions"],
     openGraph: {
@@ -63,6 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_NG",
       siteName: "Swift Professional Solutions Limited",
       tags: [post.category],
+      images: post.image ? [post.image] : [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",

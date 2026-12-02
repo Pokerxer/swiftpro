@@ -10,6 +10,7 @@ import CookieConsent from "@/components/shared/CookieConsent";
 import JSONLD from "@/components/shared/JSONLD";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import Analytics from "@/components/shared/Analytics";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -30,7 +31,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://swiftpro.com.ng"),
+  metadataBase: new URL(SITE_URL),
+  // Google Search Console "HTML tag" verification: set GOOGLE_SITE_VERIFICATION in Vercel to the content value.
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
   title: {
     default: "Swift Professional Solutions Limited | IT Solutions for Nigerian Businesses",
     template: "%s | Swift Professional Solutions Limited",

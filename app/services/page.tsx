@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 import "@/components/home/services.css";
 import FxShell, { whatsappLink } from "@/components/home/FxShell";
 import { CtaSection, ProcessSection } from "@/components/home/Sections";
@@ -8,7 +9,7 @@ import { SERVICES } from "@/lib/constants";
 import ServicesPageContent from "./ServicesPageContent";
 
 export const metadata: Metadata = {
-  title: "IT Services | Swift Professional Solutions Limited",
+  title: "IT Services",
   description: "Explore our comprehensive IT services including IT Infrastructure, Software Development, Cybersecurity, Cloud Solutions, IT Consulting, and Managed IT Support for Nigerian businesses.",
   keywords: [
     "IT services Nigeria",
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     "IT consulting Abuja",
   ],
   openGraph: {
+    images: [OG_IMAGE],
     title: "IT Services | Swift Professional Solutions Limited",
     description: "Comprehensive ICT services for Nigerian businesses — Software Development, Cybersecurity, Cloud Solutions, IT Infrastructure, and more.",
     type: "website",

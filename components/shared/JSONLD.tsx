@@ -4,6 +4,10 @@ import { useRouteContext } from "@/hooks/useRouteContext";
 import { SERVICES } from "@/lib/constants";
 import { DEFAULT_COMPANY_INFO } from "@/lib/company-info";
 import { CompanyInfo } from "@/types";
+import { SITE_URL, absoluteUrl } from "@/lib/site";
+
+// Logo for Google: a raster file that exists (app/apple-icon.png, 180px).
+const LOGO = absoluteUrl("/apple-icon.png");
 
 export default function JSONLD({
   companyInfo = DEFAULT_COMPANY_INFO,
@@ -16,8 +20,9 @@ export default function JSONLD({
     "@context": "https://schema.org",
     "@type": "Organization",
     name: companyInfo.name,
-    url: "https://swiftpro.com.ng",
-    logo: "https://swiftpro.com.ng/logo.png",
+    url: SITE_URL,
+    logo: LOGO,
+    email: companyInfo.email,
     description: companyInfo.description,
     foundingDate: `2026-01-01`,
     address: {
@@ -32,49 +37,33 @@ export default function JSONLD({
       contactType: "customer service",
       availableLanguage: ["English"],
     },
-    sameAs: [
-      "https://facebook.com/swiftpro",
-      "https://twitter.com/swiftpro",
-      "https://linkedin.com/company/swiftpro",
-      "https://instagram.com/swiftpro",
-    ],
   };
 
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: companyInfo.name,
-    image: "https://swiftpro.com.ng/logo.png",
+    image: LOGO,
     address: {
       "@type": "PostalAddress",
       streetAddress: companyInfo.address,
       addressLocality: "Abuja",
-      addressRegion: "FC",
-      postalCode: "900001",
+      addressRegion: "FCT",
       addressCountry: "NG",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: "9.0765",
-      longitude: "7.3986",
     },
     openingHours: "Mo-Fr 08:00-18:00",
     telephone: companyInfo.phone,
     email: companyInfo.email,
-    priceRange: "$$",
-    url: "https://swiftpro.com.ng",
+    url: SITE_URL,
+    areaServed: { "@type": "Country", name: "Nigeria" },
   };
 
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: companyInfo.name,
-    url: "https://swiftpro.com.ng",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://swiftpro.com.ng/search?q={search_term_string}",
-      "query-input": "required name=search_term_string",
-    },
+    url: SITE_URL,
+    inLanguage: "en-NG",
   };
 
   const serviceCatalogSchema = {
@@ -82,7 +71,7 @@ export default function JSONLD({
     "@type": "ItemList",
     name: "IT Services by Swift Professional Solutions Limited",
     description: "Comprehensive ICT services for Nigerian businesses",
-    url: "https://swiftpro.com.ng/services",
+    url: absoluteUrl("/services"),
     itemListElement: SERVICES.map((service, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -90,11 +79,11 @@ export default function JSONLD({
         "@type": "Service",
         name: service.title,
         description: service.shortDescription,
-        url: `https://swiftpro.com.ng/services/${service.slug}`,
+        url: absoluteUrl(`/services/${service.slug}`),
         provider: {
           "@type": "Organization",
           name: companyInfo.name,
-          url: "https://swiftpro.com.ng",
+          url: SITE_URL,
         },
         areaServed: {
           "@type": "Country",
@@ -113,7 +102,7 @@ export default function JSONLD({
             "@type": "ListItem",
             position: 1,
             name: "Home",
-            item: "https://swiftpro.com.ng",
+            item: SITE_URL,
           },
           ...pathname
             .split("/")
@@ -125,7 +114,7 @@ export default function JSONLD({
                 .split("-")
                 .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
                 .join(" "),
-              item: `https://swiftpro.com.ng/${arr.slice(0, index + 1).join("/")}`,
+              item: absoluteUrl(`/${arr.slice(0, index + 1).join("/")}`),
             })),
         ],
       }

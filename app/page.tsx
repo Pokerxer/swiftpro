@@ -32,7 +32,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_NG",
     siteName: "Swift Professional Solutions Limited",
+    url: "/",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Swift Professional Solutions Limited",
+    description: "Empowering Businesses with ICT Solutions. Innovative ICT Solutions in Nigeria.",
+  },
+  alternates: { canonical: "/" },
 };
 
 // Re-fetch admin-managed content (services, projects, testimonials, stats, partners, posts) at most once a minute.

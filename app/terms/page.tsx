@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 import Link from "next/link";
 import "@/components/home/services.css";
 import "@/components/home/pages.css";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: ["terms of service", "website terms", "Swift Professional Solutions", "Nigeria"],
   openGraph: {
+    images: [OG_IMAGE],
     title: "Terms of Service | Swift Professional Solutions Limited",
     description: DESCRIPTION,
     type: "website",

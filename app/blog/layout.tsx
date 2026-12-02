@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Blog & Insights | Swift Professional Solutions Limited",
+  title: "Blog & Insights",
   description:
     "Stay ahead with expert insights on Digital Transformation, Cybersecurity, Cloud Solutions, and IT best practices from Swift Professional Solutions Limited — Nigeria's trusted IT partner.",
   keywords: [
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     "Swift Professional Solutions blog",
   ],
   openGraph: {
+    images: [OG_IMAGE],
     title: "Blog & Insights | Swift Professional Solutions Limited",
     description:
       "Expert IT insights on Digital Transformation, Cybersecurity, and Cloud Solutions for Nigerian businesses.",

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Swift Professional Solutions Limited",
+  title: "Contact Us",
   description:
     "Get in touch with Swift Professional Solutions Limited. Contact our Abuja-based ICT team for Software Development, Cybersecurity, Cloud Solutions, IT Infrastructure, and Managed IT Support inquiries.",
   keywords: [
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     "cybersecurity consultation Abuja",
   ],
   openGraph: {
+    images: [OG_IMAGE],
     title: "Contact Us | Swift Professional Solutions Limited",
     description:
       "Reach out to our expert IT team in Abuja, Nigeria. We're ready to help with all your technology needs.",

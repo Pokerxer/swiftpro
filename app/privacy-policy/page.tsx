@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 import Link from "next/link";
 import "@/components/home/services.css";
 import "@/components/home/pages.css";
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: ["privacy policy", "Nigeria Data Protection Act 2023", "NDPA", "NDPC", "data protection Nigeria", "Swift Professional Solutions"],
   openGraph: {
+    images: [OG_IMAGE],
     title: "Privacy Policy | Swift Professional Solutions Limited",
     description: DESCRIPTION,
     type: "website",

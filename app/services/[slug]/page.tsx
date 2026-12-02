@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import "@/components/home/services.css";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   return {
-    title: `${service.title} | Swift Professional Solutions Limited`,
+    title: `${service.title}`,
     description: service.shortDescription,
     keywords: [
       service.title,
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       "Swift Professional Solutions",
     ],
     openGraph: {
+      images: [OG_IMAGE],
       title: `${service.title} | Swift Professional Solutions Limited`,
       description: service.shortDescription,
       type: "website",
