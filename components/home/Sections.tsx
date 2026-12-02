@@ -41,25 +41,55 @@ export function WorkSection({ projects }: { projects: Project[] }) {
           <Link className="more" href="/portfolio">All projects <Chevron /></Link>
         </div>
         <div className="work">
-          {projects.map((p, i) => (
-            <Link key={p.id || p.slug} className="case reveal" href="/portfolio" style={{ "--d": i } as React.CSSProperties}>
-              <div className="media">
-                {p.image && <img src={p.image} alt="" loading="lazy" />}
-                <div className="metric">{p.category}</div>
-              </div>
-              <div className="body">
-                <span className="sector">{[p.client, p.year].filter(Boolean).join(" · ") || p.category}</span>
-                <h3>{p.title}</h3>
-                <p>{p.description}</p>
-                {p.tags.length > 0 && (
-                  <div className="tags">{p.tags.slice(0, 4).map((t) => <span key={t}>{t}</span>)}</div>
-                )}
-              </div>
-            </Link>
-          ))}
+          {projects.map((p, i) => <ProjectCard key={p.id || p.slug} project={p} index={i} href="/portfolio" />)}
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Project card: image, category, client/year, summary, tags. Tilt + spotlight come from FxEffects (.case).
+ * Links to href when given, else to the project's own external link, else it is not a link.
+ * reveal=false swaps the scroll fade for a quick pop-in (cards that appear after a filter change).
+ */
+export function ProjectCard({ project: p, index = 0, href, reveal = true }: { project: Project; index?: number; href?: string; reveal?: boolean }) {
+  const body = (
+    <>
+      <div className="media">
+        {p.image && <img src={p.image} alt="" loading="lazy" />}
+        <div className="metric">{p.category}</div>
+      </div>
+      <div className="body">
+        <span className="sector">{[p.client, p.year].filter(Boolean).join(" · ") || p.category}</span>
+        <h3>{p.title}</h3>
+        <p>{p.description}</p>
+        {p.tags.length > 0 && (
+          <div className="tags">{p.tags.slice(0, 4).map((t) => <span key={t}>{t}</span>)}</div>
+        )}
+      </div>
+    </>
+  );
+  const className = `case ${reveal ? "reveal" : "pop"}`;
+  const style = { "--d": index } as React.CSSProperties;
+  if (href) return <Link className={className} style={style} href={href}>{body}</Link>;
+  if (p.link)
+    return <a className={className} style={style} href={p.link} target="_blank" rel="noopener noreferrer">{body}</a>;
+  return <article className={className} style={style}>{body}</article>;
+}
+
+/** Up to four stat tiles; the numbers count up when scrolled into view (FxEffects). */
+export function Facts({ stats }: { stats: Stat[] }) {
+  if (stats.length === 0) return null;
+  return (
+    <div className="facts">
+      {stats.slice(0, 4).map((s, i) => (
+        <div key={s.label} className="fact reveal" style={{ "--d": i } as React.CSSProperties}>
+          <b className="grad"><span className="count" data-to={s.value}>{s.value}</span>{s.suffix}</b>
+          <span className="l">{s.label}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -89,16 +119,7 @@ export function ProcessSection({ stats }: { stats: Stat[] }) {
             </div>
           ))}
         </div>
-        {stats.length > 0 && (
-          <div className="facts">
-            {stats.slice(0, 4).map((s, i) => (
-              <div key={s.label} className="fact reveal" style={{ "--d": i } as React.CSSProperties}>
-                <b className="grad"><span className="count" data-to={s.value}>{s.value}</span>{s.suffix}</b>
-                <span className="l">{s.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <Facts stats={stats} />
       </div>
     </section>
   );

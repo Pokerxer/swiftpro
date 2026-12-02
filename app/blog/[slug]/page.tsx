@@ -1,15 +1,24 @@
+/* eslint-disable @next/next/no-img-element -- cover images come from the admin backend / external URLs */
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, User, Clock, Share2, MessageCircle } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import WhatsAppButton from "@/components/sections/WhatsAppButton";
-import ShareButtons from "@/components/shared/ShareButtons";
-import { BLOG_POSTS } from "@/lib/constants";
-import { getBlogPostBySlug, getBlogPosts } from "@/lib/api";
+import "@/components/home/services.css";
+import "@/components/home/pages.css";
+import FxShell, { whatsappLink } from "@/components/home/FxShell";
+import PageHero from "@/components/home/PageHero";
+import PostCard from "@/components/home/PostCard";
+import Chevron from "@/components/home/Chevron";
+import { CtaSection } from "@/components/home/Sections";
+import { BLOG_POSTS, SERVICES } from "@/lib/constants";
+import { getBlogPostBySlug, getBlogPosts, getServices } from "@/lib/api";
+import { getCompanyInfoServer } from "@/lib/company-info";
+import { hasBody, renderMarkdown } from "@/lib/markdown";
 import { BlogPost } from "@/types";
+
+// Re-fetch admin posts at most once a minute.
+export const revalidate = 60;
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://swiftpro.com.ng";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -75,178 +84,83 @@ export async function generateStaticParams() {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const post = await getPost(slug);
-  
-  if (!post) {
-    notFound();
-  }
+  const [post, allPosts, company, apiServices] = await Promise.all([getPost(slug), getAllPosts(), getCompanyInfoServer(), getServices()]);
+  if (!post) notFound();
 
-  const allPosts = await getAllPosts();
-  const relatedPosts = allPosts
-    .filter((p) => p.category === post.category && p.id !== post.id)
-    .slice(0, 3);
+  const services = apiServices.length > 0 ? apiServices : SERVICES;
+  const whatsappHref = whatsappLink(company, company.whatsappMessage);
+  const others = allPosts.filter((p) => p.slug !== post.slug);
+  const related = [...others.filter((p) => p.category === post.category), ...others.filter((p) => p.category !== post.category)].slice(0, 3);
+  const url = `${SITE}/blog/${post.slug}`;
+  const text = encodeURIComponent(post.title);
+  const share = [
+    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}` },
+    { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
+    { label: "X", href: `https://x.com/intent/post?text=${text}&url=${encodeURIComponent(url)}` },
+    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
+  ];
 
   return (
-    <>
-      <Navbar />
-      <main>
-        {/* Hero Section */}
-        <section className="relative pt-32 pb-16 md:pt-40 md:pb-20 overflow-hidden">
-          <div className="absolute inset-0">
-            <Image
-              src={post.image}
-              alt={post.title}
-              fill
-              className="object-cover"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/90 to-accent" />
-          </div>
-          <div className="absolute inset-0">
-            <div className="absolute top-20 -left-20 w-[400px] h-[400px] bg-secondary/20 rounded-full blur-3xl" />
-            <div className="absolute bottom-20 -right-20 w-[300px] h-[300px] bg-accent/20 rounded-full blur-3xl" />
-          </div>
+    <FxShell company={company} services={services} whatsappHref={whatsappHref}>
+      <PageHero
+        crumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}
+        hud={post.category}
+        title={post.title}
+      >
+        <p className="meta" style={{ fontSize: 13 }}>
+          {[post.author, post.date, post.readTime].filter(Boolean).map((m) => <span key={m}>{m}</span>)}
+        </p>
+      </PageHero>
 
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-8 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Blog
-            </Link>
-            
-            <span className="inline-block px-4 py-1.5 rounded-full bg-white/10 text-white text-sm font-medium mb-6">
-              {post.category}
-            </span>
-            
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-white mb-6">
-              {post.title}
-            </h1>
-            
-            <div className="flex flex-wrap items-center gap-4 text-white/70">
-              <span className="flex items-center gap-2">
-                <User className="w-4 h-4" />
-                {post.author}
-              </span>
-              <span className="flex items-center gap-2">
-                <Calendar className="w-4 h-4" />
-                {post.date}
-              </span>
-              <span className="flex items-center gap-2">
-                <Clock className="w-4 h-4" />
-                {post.readTime}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Article Content */}
-        <section className="py-12 md:py-16 bg-white dark:bg-[#0F172A]">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <article className="prose prose-lg dark:prose-invert max-w-none">
-              <p className="text-xl text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
-                {post.excerpt}
-              </p>
-              
-              <div className="space-y-8">
-                <p>
-                  In today&apos;s rapidly evolving digital landscape, businesses must continuously adapt 
-                  to stay competitive. At Swift Professional Solutions, we understand the challenges 
-                  that organizations face in their digital transformation journey.
-                </p>
-                
-                <h2>Understanding the Challenge</h2>
-                <p>
-                  Many businesses struggle with legacy systems, outdated infrastructure, and the 
-                  need to integrate new technologies seamlessly. The key to success lies in 
-                  adopting a strategic approach that aligns technology with business objectives.
-                </p>
-                
-                <h2>Our Approach</h2>
-                <p>
-                  We believe in a customer-centric approach that focuses on delivering tangible 
-                  results. Our team of experts works closely with clients to understand their 
-                  unique requirements and provide tailored solutions that drive real business value.
-                </p>
-                
-                <ul>
-                  <li>Comprehensive assessment of current infrastructure</li>
-                  <li>Strategic planning aligned with business goals</li>
-                  <li>Implementation using industry best practices</li>
-                  <li>Ongoing support and optimization</li>
-                </ul>
-                
-                <h2>Key Takeaways</h2>
-                <p>
-                  Digital transformation is not just about technology—it&apos;s about transforming 
-                  how your business operates. By partnering with the right ICT solutions provider, 
-                  you can unlock new opportunities and achieve sustainable growth.
-                </p>
-                
-                <h2>Conclusion</h2>
-                <p>
-                  The future belongs to businesses that embrace digital transformation. At 
-                  Swift Professional Solutions, we are committed to helping our clients navigate 
-                  this journey and achieve their goals. Contact us today to learn how we can 
-                  help your business thrive in the digital age.
-                </p>
-              </div>
+      <section className="block flush">
+        <div className="wrap">
+          {post.image && (
+            <figure className="cover reveal">
+              <img src={post.image} alt="" />
+            </figure>
+          )}
+          <div className="article">
+            <article className="prose">
+              <p className="lead">{post.excerpt}</p>
+              {hasBody(post.content) && renderMarkdown(post.content)}
             </article>
-
-            {/* Share Section */}
-            <div className="mt-12 pt-8 border-t border-gray-200 dark:border-slate-700">
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-gray-600 dark:text-gray-400">Share this article:</span>
-                  <ShareButtons title={post.title} />
+            <aside className="side" aria-label="Share and next steps">
+              <div className="tile">
+                <p className="hud">Share</p>
+                <div className="share">
+                  {share.map((s) => (
+                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                  ))}
                 </div>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 transition-colors"
-                >
-                  <MessageCircle className="w-5 h-5" />
-                  Get in Touch
-                </Link>
               </div>
+              <div className="tile">
+                <p className="hud">Need help with this?</p>
+                <h3>Talk it through with our team.</h3>
+                <Link className="more" href="/contact" style={{ marginTop: 4 }}>Book a free consultation <Chevron /></Link>
+              </div>
+              <Link className="more" href="/blog">All articles <Chevron /></Link>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section className="block flush" aria-label="More articles">
+          <div className="wrap">
+            <div className="head reveal">
+              <div>
+                <p className="hud">Keep reading</p>
+                <h2>More from the blog.</h2>
+              </div>
+            </div>
+            <div className="posts">
+              {related.map((p, i) => <PostCard key={p.id || p.slug} post={p} index={i} />)}
             </div>
           </div>
         </section>
+      )}
 
-        {/* Related Posts */}
-        {relatedPosts.length > 0 && (
-          <section className="py-12 md:py-16 bg-gray-50 dark:bg-[#0F172A]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <h2 className="text-2xl font-heading font-bold text-primary dark:text-white mb-8">
-                Related Articles
-              </h2>
-              <div className="grid md:grid-cols-3 gap-6">
-                {relatedPosts.map((relatedPost) => (
-                  <Link
-                    key={relatedPost.id}
-                    href={`/blog/${relatedPost.slug}`}
-                    className="group"
-                  >
-                    <div className="h-full p-6 rounded-2xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 hover:shadow-lg transition-all">
-                      <span className="text-xs text-primary font-medium mb-2 block">
-                        {relatedPost.category}
-                      </span>
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                        {relatedPost.title}
-                      </h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-                        {relatedPost.excerpt}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-      </main>
-      <Footer />
-      <WhatsAppButton />
-    </>
+      <CtaSection company={company} />
+    </FxShell>
   );
 }

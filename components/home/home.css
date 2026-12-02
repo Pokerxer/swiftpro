@@ -120,7 +120,7 @@
 .fx .head p{max-width:28em;color:var(--dim)}
 .fx .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--d,0) * 100ms)}
 .fx .reveal.in{opacity:1;transform:none}
-.fx .more{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:var(--cyan);font-weight:700;position:relative;z-index:1}
+.fx .more{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;color:var(--cyan);font-weight:700;position:relative;z-index:1}
 .fx .more .chev{transition:transform .25s var(--ease)}.fx .more:hover .chev{transform:translateX(4px)}
 .fx .head .more{margin-top:0}
 
